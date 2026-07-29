@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VeriTruth AI - Fake News Detection Engine</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="background-glow"></div>
+    <div class="grid-overlay"></div>
+
+    <div class="app-container">
+        <!-- Navigation Header -->
+        <header class="navbar">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>VeriTruth <span class="badge-ai">AI</span></h1>
+                    <p>NLP Fake News Authenticity Engine</p>
+                </div>
+            </div>
+            <div class="nav-metrics">
+                <div class="status-indicator">
+                    <span class="pulse-dot"></span>
+                    <span class="status-text">Model Active</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Hero / Input Section -->
+            <section class="card input-card">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-newspaper"></i> Analyze News Article</h2>
+                    <p>Paste a news headline or article body text below for deep NLP authenticity scanning.</p>
+                </div>
+
+                <!-- Sample Chips -->
+                <div class="sample-bar">
+                    <span class="sample-label"><i class="fa-solid fa-flask"></i> Quick Samples:</span>
+                    <button class="chip chip-real" onclick="loadSample(1)">
+                        <i class="fa-solid fa-check-circle"></i> Real: Fed Rates
+                    </button>
+                    <button class="chip chip-fake" onclick="loadSample(2)">
+                        <i class="fa-solid fa-triangle-exclamation"></i> Fake: Weather Control
+                    </button>
+                    <button class="chip chip-real" onclick="loadSample(3)">
+                        <i class="fa-solid fa-check-circle"></i> Real: NASA Webb
+                    </button>
+                    <button class="chip chip-fake" onclick="loadSample(4)">
+                        <i class="fa-solid fa-triangle-exclamation"></i> Fake: Miracle Cure
+                    </button>
+                </div>
+
+                <form id="predictionForm" onsubmit="analyzeNews(event)">
+                    <div class="form-group">
+                        <label for="newsTitle"><i class="fa-solid fa-heading"></i> Article Headline / Title (Optional)</label>
+                        <input type="text" id="newsTitle" placeholder="e.g. Federal Reserve Holds Interest Rates Steady..." autocomplete="off">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="newsText"><i class="fa-solid fa-paragraph"></i> Article Content / Body Text</label>
+                        <textarea id="newsText" rows="6" placeholder="Paste the news story text here to analyze linguistic markers, TF-IDF patterns, and credibility..." required></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" id="submitBtn" class="btn btn-primary">
+                            <span id="btnText"><i class="fa-solid fa-wand-magic-sparkles"></i> Analyze Authenticity</span>
+                            <span id="btnSpinner" class="spinner hidden"></span>
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="clearForm()">
+                            <i class="fa-solid fa-rotate-left"></i> Reset
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Results Section (Initially Hidden) -->
+            <section id="resultsSection" class="card results-card hidden">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-chart-pie"></i> Authenticity Analysis Result</h2>
+                    <span id="riskBadge" class="risk-badge">Analyzing...</span>
+                </div>
+
+                <div class="results-grid">
+                    <!-- Gauge Meter -->
+                    <div class="meter-card">
+                        <div class="gauge-wrapper">
+                            <svg class="gauge-svg" viewBox="0 0 100 50">
+                                <path class="gauge-bg" d="M 10 50 A 40 40 0 0 1 90 50" />
+                                <path id="gaugeFill" class="gauge-fill" d="M 10 50 A 40 40 0 0 1 90 50" />
+                            </svg>
+                            <div class="gauge-center">
+                                <span id="gaugeValue" class="gauge-number">0%</span>
+                                <span id="gaugeLabel" class="gauge-sublabel">Authenticity</span>
+                            </div>
+                        </div>
+
+                        <div id="verdictBanner" class="verdict-banner">
+                            <i id="verdictIcon" class="fa-solid"></i>
+                            <h3 id="verdictText">Prediction</h3>
+                        </div>
+                    </div>
+
+                    <!-- Breakdown & Details -->
+                    <div class="details-card">
+                        <h4><i class="fa-solid fa-sliders"></i> Probability Breakdown</h4>
+                        
+                        <div class="prob-group">
+                            <div class="prob-label">
+                                <span><i class="fa-solid fa-shield-check text-success"></i> Real News Confidence</span>
+                                <span id="realProbText">0%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div id="realProbBar" class="progress-fill fill-success" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <div class="prob-group">
+                            <div class="prob-label">
+                                <span><i class="fa-solid fa-triangle-exclamation text-danger"></i> Fake / Clickbait Confidence</span>
+                                <span id="fakeProbText">0%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div id="fakeProbBar" class="progress-fill fill-danger" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <div class="nlp-keywords-container">
+                            <h4><i class="fa-solid fa-tags"></i> Key NLP Indicator Tokens</h4>
+                            <div id="keywordsList" class="keywords-flex">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ML Models Benchmark Dashboard -->
+            <section class="card benchmark-card">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-brain"></i> Machine Learning Benchmark Models</h2>
+                    <p>Comparison of classifiers evaluated on TF-IDF preprocessed text vectors.</p>
+                </div>
+
+                <div class="models-grid" id="modelsGrid">
+                    <!-- Populated via JavaScript -->
+                    <div class="model-box">
+                        <i class="fa-solid fa-spinner fa-spin"></i> Loading benchmark metrics...
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Built with Python, Scikit-learn, NLTK & Flask | Powered by VeriTruth NLP Engine</p>
+        </footer>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
